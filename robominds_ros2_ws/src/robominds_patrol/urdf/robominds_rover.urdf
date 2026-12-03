@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<robot name="robominds_rover">
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry><box size="0.46 0.34 0.12"/></geometry>
+      <material name="blue"><color rgba="0.12 0.28 0.52 1.0"/></material>
+    </visual>
+  </link>
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.05" length="0.06"/></geometry>
+      <material name="black"><color rgba="0.15 0.15 0.15 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.16" rpy="0 0 0"/>
+  </joint>
+  <link name="mic_link">
+    <visual>
+      <geometry><sphere radius="0.045"/></geometry>
+      <material name="cyan"><color rgba="0.15 0.9 1.0 1.0"/></material>
+    </visual>
+  </link>
+  <joint name="mic_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="mic_link"/>
+    <origin xyz="0.12 0 0.33" rpy="0 0 0"/>
+  </joint>
+</robot>

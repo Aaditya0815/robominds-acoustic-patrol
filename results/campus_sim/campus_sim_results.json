@@ -1,0 +1,89 @@
+{
+  "timestamp": "2026-11-26T05:20:54.139887",
+  "results": {
+    "fan": {
+      "clean_studio": {
+        "acc": 1.0,
+        "acc_calibrated": 1.0,
+        "calibrated_thresh": 0.5,
+        "f1_calibrated": 1.0,
+        "auc": 1.0,
+        "fn_rate": 0.0
+      },
+      "campus_sim_zeroshot": {
+        "acc": 0.62,
+        "acc_calibrated": 0.62,
+        "calibrated_thresh": 0.5,
+        "f1_calibrated": 0.5558672276764844,
+        "auc": 0.7098500000000001,
+        "fn_rate": 0.0
+      },
+      "campus_sim_adabn_hard": {
+        "acc": 0.625,
+        "acc_calibrated": 0.51,
+        "calibrated_thresh": 0.9999521374702454,
+        "f1_calibrated": 0.4346860488592772,
+        "auc": 0.6893875,
+        "fn_rate": 0.855
+      },
+      "campus_sim_adabn_soft": {
+        "acc": 0.625,
+        "acc_calibrated": 0.53,
+        "calibrated_thresh": 0.9999509692192078,
+        "f1_calibrated": 0.45309090909090904,
+        "auc": 0.7202875,
+        "fn_rate": 0.845
+      },
+      "campus_sim_bp_denoise_soft_adabn": {
+        "acc": 0.62,
+        "acc_calibrated": 0.7675,
+        "calibrated_thresh": 0.9996692597866058,
+        "f1_calibrated": 0.764245109036637,
+        "auc": 0.8910499999999999,
+        "fn_rate": 0.35
+      }
+    },
+    "pump": {
+      "clean_studio": {
+        "acc": 0.835,
+        "acc_calibrated": 0.835,
+        "calibrated_thresh": 0.5,
+        "f1_calibrated": 0.8306650246305418,
+        "auc": 0.966225,
+        "fn_rate": 0.005
+      },
+      "campus_sim_zeroshot": {
+        "acc": 0.5175,
+        "acc_calibrated": 0.5175,
+        "calibrated_thresh": 0.5,
+        "f1_calibrated": 0.37108455328266166,
+        "auc": 0.8241874999999999,
+        "fn_rate": 0.0
+      },
+      "campus_sim_adabn_hard": {
+        "acc": 0.5575,
+        "acc_calibrated": 0.815,
+        "calibrated_thresh": 0.9999504804611206,
+        "f1_calibrated": 0.812297077922078,
+        "auc": 0.89605,
+        "fn_rate": 0.305
+      },
+      "campus_sim_adabn_soft": {
+        "acc": 0.52,
+        "acc_calibrated": 0.785,
+        "calibrated_thresh": 0.9999356150627137,
+        "f1_calibrated": 0.7800511508951407,
+        "auc": 0.8575125,
+        "fn_rate": 0.365
+      },
+      "campus_sim_bp_denoise_soft_adabn": {
+        "acc": 0.535,
+        "acc_calibrated": 0.65,
+        "calibrated_thresh": 0.9999314188957215,
+        "f1_calibrated": 0.6276496715338173,
+        "auc": 0.7530749999999999,
+        "fn_rate": 0.595
+      }
+    }
+  }
+}

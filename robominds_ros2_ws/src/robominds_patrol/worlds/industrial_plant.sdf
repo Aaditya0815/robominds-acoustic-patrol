@@ -1,0 +1,190 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="tiet_industrial_plant">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.3 0.3 0.3 1</specular>
+      <direction>-0.4 0.3 -0.8</direction>
+    </light>
+
+    <!-- Ground Floor -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="col">
+          <geometry><plane><normal>0 0 1</normal><size>25 25</size></plane></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><plane><normal>0 0 1</normal><size>25 25</size></plane></geometry>
+          <material>
+            <ambient>0.22 0.24 0.28 1</ambient>
+            <diffuse>0.28 0.30 0.34 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Facility Perimeter Walls (12m x 12m bay) -->
+    <model name="plant_walls">
+      <static>true</static>
+      <link name="walls">
+        <collision name="n"><pose>0 6 0.75 0 0 0</pose><geometry><box><size>12 0.2 1.5</size></box></geometry></collision>
+        <visual name="nv"><pose>0 6 0.75 0 0 0</pose><geometry><box><size>12 0.2 1.5</size></box></geometry>
+          <material><ambient>0.4 0.43 0.48 1</ambient><diffuse>0.5 0.53 0.58 1</diffuse></material></visual>
+        <collision name="s"><pose>0 -6 0.75 0 0 0</pose><geometry><box><size>12 0.2 1.5</size></box></geometry></collision>
+        <visual name="sv"><pose>0 -6 0.75 0 0 0</pose><geometry><box><size>12 0.2 1.5</size></box></geometry>
+          <material><ambient>0.4 0.43 0.48 1</ambient><diffuse>0.5 0.53 0.58 1</diffuse></material></visual>
+        <collision name="e"><pose>6 0 0.75 0 0 0</pose><geometry><box><size>0.2 12 1.5</size></box></geometry></collision>
+        <visual name="ev"><pose>6 0 0.75 0 0 0</pose><geometry><box><size>0.2 12 1.5</size></box></geometry>
+          <material><ambient>0.4 0.43 0.48 1</ambient><diffuse>0.5 0.53 0.58 1</diffuse></material></visual>
+        <collision name="w"><pose>-6 0 0.75 0 0 0</pose><geometry><box><size>0.2 12 1.5</size></box></geometry></collision>
+        <visual name="wv"><pose>-6 0 0.75 0 0 0</pose><geometry><box><size>0.2 12 1.5</size></box></geometry>
+          <material><ambient>0.4 0.43 0.48 1</ambient><diffuse>0.5 0.53 0.58 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Station 1: Engg Block A / HVAC Fan id_00 (Normal) at (-3.5, 3.2) -->
+    <model name="station_fan_00">
+      <static>true</static>
+      <pose>-3.5 3.2 0.4 0 0 0</pose>
+      <link name="body">
+        <collision name="c"><geometry><box><size>0.8 0.8 0.8</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.8 0.8 0.8</size></box></geometry>
+          <material><ambient>0.1 0.5 0.8 1</ambient><diffuse>0.15 0.65 0.95 1</diffuse></material></visual>
+        <visual name="rotor"><pose>0 0 0.5 0 0 0</pose><geometry><cylinder><radius>0.32</radius><length>0.15</length></cylinder></geometry>
+          <material><ambient>0.8 0.85 0.9 1</ambient><diffuse>0.85 0.9 0.95 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Station 2: Engg Block A / HVAC Fan id_02 (Anomalous) at (3.5, 3.2) -->
+    <model name="station_fan_02">
+      <static>true</static>
+      <pose>3.5 3.2 0.4 0 0 0</pose>
+      <link name="body">
+        <collision name="c"><geometry><box><size>0.8 0.8 0.8</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.8 0.8 0.8</size></box></geometry>
+          <material><ambient>0.7 0.25 0.1 1</ambient><diffuse>0.9 0.35 0.15 1</diffuse></material></visual>
+        <visual name="rotor"><pose>0 0 0.5 0 0 0</pose><geometry><cylinder><radius>0.32</radius><length>0.15</length></cylinder></geometry>
+          <material><ambient>0.8 0.85 0.9 1</ambient><diffuse>0.85 0.9 0.95 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Station 3: Workshop / Centrifugal Pump id_00 (Anomalous) at (3.5, -3.2) -->
+    <model name="station_pump_00">
+      <static>true</static>
+      <pose>3.5 -3.2 0.35 0 0 0</pose>
+      <link name="body">
+        <collision name="c"><geometry><cylinder><radius>0.45</radius><length>0.7</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.45</radius><length>0.7</length></cylinder></geometry>
+          <material><ambient>0.75 0.2 0.2 1</ambient><diffuse>0.9 0.25 0.25 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Station 4: Library Sump / Centrifugal Pump id_04 (Normal) at (-3.5, -3.2) -->
+    <model name="station_pump_04">
+      <static>true</static>
+      <pose>-3.5 -3.2 0.35 0 0 0</pose>
+      <link name="body">
+        <collision name="c"><geometry><cylinder><radius>0.45</radius><length>0.7</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.45</radius><length>0.7</length></cylinder></geometry>
+          <material><ambient>0.1 0.6 0.45 1</ambient><diffuse>0.15 0.75 0.55 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- RoboMinds Autonomous Inspection Rover -->
+    <model name="robominds_rover">
+      <pose>0.0 0.0 0.08 0 0 0</pose>
+
+      <link name="base_link">
+        <inertial><mass>8.0</mass>
+          <inertia><ixx>0.12</ixx><iyy>0.15</iyy><izz>0.20</izz></inertia>
+        </inertial>
+        <collision name="chassis_col"><pose>0 0 0.06 0 0 0</pose><geometry><box><size>0.46 0.34 0.12</size></box></geometry></collision>
+        <visual name="chassis_vis"><pose>0 0 0.06 0 0 0</pose><geometry><box><size>0.46 0.34 0.12</size></box></geometry>
+          <material><ambient>0.08 0.15 0.28 1</ambient><diffuse>0.12 0.28 0.52 1</diffuse></material></visual>
+
+        <!-- Acoustic Microphone Mast -->
+        <visual name="mic_mast"><pose>0.12 0 0.22 0 0 0</pose><geometry><cylinder><radius>0.02</radius><length>0.20</length></cylinder></geometry>
+          <material><ambient>0.8 0.8 0.8 1</ambient><diffuse>0.9 0.9 0.9 1</diffuse></material></visual>
+        <visual name="mic_head"><pose>0.12 0 0.33 0 0 0</pose><geometry><sphere><radius>0.045</radius></sphere></geometry>
+          <material><ambient>0.1 0.8 0.9 1</ambient><diffuse>0.15 0.9 1.0 1</diffuse></material></visual>
+
+        <!-- 2D GPU LiDAR -->
+        <visual name="lidar_vis"><pose>0.0 0 0.15 0 0 0</pose><geometry><cylinder><radius>0.05</radius><length>0.06</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse></material></visual>
+        <sensor name="gpu_lidar" type="gpu_lidar">
+          <pose>0.0 0 0.16 0 0 0</pose>
+          <topic>scan</topic>
+          <update_rate>10</update_rate>
+          <gz_frame_id>lidar_link</gz_frame_id>
+          <lidar>
+            <scan>
+              <horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal>
+            </scan>
+            <range><min>0.15</min><max>10.0</max><resolution>0.01</resolution></range>
+          </lidar>
+          <always_on>1</always_on>
+          <visualize>true</visualize>
+        </sensor>
+
+        <!-- Rear Caster -->
+        <collision name="caster_col"><pose>-0.18 0 -0.02 0 0 0</pose><geometry><sphere><radius>0.04</radius></sphere></geometry>
+          <surface><friction><ode><mu>0.001</mu><mu2>0.001</mu2></ode></friction></surface></collision>
+        <visual name="caster_vis"><pose>-0.18 0 -0.02 0 0 0</pose><geometry><sphere><radius>0.04</radius></sphere></geometry>
+          <material><ambient>0.3 0.3 0.3 1</ambient><diffuse>0.4 0.4 0.4 1</diffuse></material></visual>
+      </link>
+
+      <link name="left_wheel">
+        <pose>0.08 0.19 0.0 -1.5708 0 0</pose>
+        <inertial><mass>1.0</mass><inertia><ixx>0.005</ixx><iyy>0.005</iyy><izz>0.008</izz></inertia></inertial>
+        <collision name="col"><geometry><cylinder><radius>0.075</radius><length>0.04</length></cylinder></geometry></collision>
+        <visual name="vis"><geometry><cylinder><radius>0.075</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material></visual>
+      </link>
+
+      <link name="right_wheel">
+        <pose>0.08 -0.19 0.0 -1.5708 0 0</pose>
+        <inertial><mass>1.0</mass><inertia><ixx>0.005</ixx><iyy>0.005</iyy><izz>0.008</izz></inertia></inertial>
+        <collision name="col"><geometry><cylinder><radius>0.075</radius><length>0.04</length></cylinder></geometry></collision>
+        <visual name="vis"><geometry><cylinder><radius>0.075</radius><length>0.04</length></cylinder></geometry>
+          <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material></visual>
+      </link>
+
+      <joint name="left_wheel_joint" type="revolute">
+        <parent>base_link</parent><child>left_wheel</child>
+        <axis><xyz>0 0 1</xyz></axis>
+      </joint>
+      <joint name="right_wheel_joint" type="revolute">
+        <parent>base_link</parent><child>right_wheel</child>
+        <axis><xyz>0 0 1</xyz></axis>
+      </joint>
+
+      <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+        <wheel_separation>0.38</wheel_separation>
+        <wheel_radius>0.075</wheel_radius>
+        <odom_publish_frequency>20</odom_publish_frequency>
+        <topic>cmd_vel</topic>
+        <odom_topic>odom</odom_topic>
+        <tf_topic>tf</tf_topic>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+      </plugin>
+    </model>
+  </world>
+</sdf>

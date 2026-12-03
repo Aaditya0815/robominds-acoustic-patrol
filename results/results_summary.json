@@ -1,0 +1,24 @@
+{
+  "project": "Cross-Domain Acoustic Fault Detection",
+  "course": "URA521 TIET 2026",
+  "MFCC_SVM": {
+    "acc": 97.74,
+    "f1": 0.9774,
+    "auc": 0.996,
+    "ms": 0.24
+  },
+  "MFCC_RF": {
+    "acc": 98.16,
+    "f1": 0.9816,
+    "auc": 0.9988,
+    "ms": 0.11
+  },
+  "CNN": {
+    "acc": 99.43,
+    "f1": 0.9943,
+    "auc": 0.9998,
+    "ms": 6.87,
+    "params": 8676706,
+    "epochs": 20
+  }
+}

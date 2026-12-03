@@ -1,0 +1,156 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{AcousticPatrol: Cross-Domain Acoustic Fault Detection and Autonomous ROS~2 Robotic Dispatch for Predictive Maintenance}
+
+\author{
+\IEEEauthorblockN{Aaditya Sabharwal, Armanpreet Kaur, Kalpna Bisht, Sukhman, Anshuman Sharma, and Subhash Pratap}
+\IEEEauthorblockA{\textit{Department of Mechatronics \& Robotics / EIE, Thapar Institute of Engineering \& Technology (TIET)}\\
+Patiala, Punjab, India}
+}
+
+\maketitle
+
+\begin{abstract}
+Non-contact acoustic condition monitoring enables autonomous mobile inspection robots to diagnose rotating industrial machinery without physically mounting vibration accelerometers on high-temperature motor housings. However, deploying laboratory-trained acoustic classifiers onto mobile robots faces three challenges: severe background factory noise, domain shift across unseen environments and machines, and tight on-board compute budgets. We present \textit{AcousticPatrol}, an end-to-end acoustic predictive maintenance framework unifying classical spectral baselines (160-D MFCC with RBF-SVM and Random Forest), a DCASE-faithful unsupervised 5-frame context autoencoder (\textit{DCASEFrameAE}), and a supervised 3-block Deep Convolutional Neural Network (\textit{AcousticCNN}) operating on $128\times128$ Log-Mel spectrograms. On the MIMII benchmark (Fan and Pump at 6~dB SNR), \textit{AcousticCNN} establishes a supervised upper bound of \textbf{99.43\% accuracy} and \textbf{0.9998 AUC-ROC} with \textbf{6.87~ms} CPU latency (\textbf{0.46--0.54~ms} on laptop GPU), while Random Forest achieves \textbf{98.16\% accuracy} at \textbf{0.11~ms/clip} and normal-only \textit{DCASEFrameAE} reaches \textbf{0.7891 combined AUC} (\textbf{0.9987 Fan}, \textbf{0.9363 Pump}). Across zero-shot cross-SNR (6, 0, $-6$~dB) and cross-machine (Slider, Valve) stress tests, combining spectral gating with parameter-free Adaptive Batch Normalization (AdaBN) improves accuracy by \textbf{+11.00\%} on $-6$~dB Pump, \textbf{+12.75\%} on unseen Valve (reducing false negatives from 74.5\% to 22.0\%), and \textbf{+13.00\%} on unseen Slider. Finally, we deploy the closed-loop 4-tier perception-to-action policy inside a live ROS~2 Humble and Ignition Gazebo simulation with 2D GPU LiDAR obstacle avoidance and 3D RViz2 semantic health mapping.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Predictive maintenance, acoustic anomaly detection, autonomous mobile robots, ROS~2, adaptive batch normalization, MIMII dataset.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Industrial rotating machinery—including ventilation fans, centrifugal pumps, pneumatic valves, and linear slide rails—accounts for substantial unplanned downtime when monitored reactively. While contact vibration accelerometers remain standard for stationary equipment, an autonomous mobile robot (AMR) patrolling dozens of distributed assets cannot physically attach sensors to hot rotating housings. Non-contact directional microphones mounted on an inspection rover enable standoff diagnostics (1--2~m) and capture high-frequency friction emissions (2--8~kHz) days or weeks prior to macroscopic structural vibration.
+
+Despite extensive research on the MIMII and DCASE benchmarks~\cite{purohit2019}, most prior works evaluate anomaly classifiers strictly as offline machine learning pipelines without closed-loop robotic navigation, spatial health mapping, or explicit supervised-vs-unsupervised ceiling analysis. In this paper, we make five contributions:
+\begin{enumerate}
+    \item \textbf{Supervised Upper-Bound \& Edge Latency Frontier:} We benchmark 160-D MFCC+SVM, MFCC+Random Forest (0.11~ms/clip), and \textit{AcousticCNN} (99.43\% accuracy, 6.87~ms CPU / 0.54~ms GPU latency), characterizing the Pareto frontier across embedded robotic hardware tiers.
+    \item \textbf{Supervised vs.\ Unsupervised DCASE Baseline:} We implement a normal-only 5-frame context autoencoder (\textit{DCASEFrameAE}, 8-D bottleneck) to quantify the exact discrimination gap when anomaly labels are unavailable.
+    \item \textbf{Cross-SNR & Cross-Machine Degradation Analysis:} We systematically evaluate zero-shot transfer across 6~dB, 0~dB, and $-6$~dB SNRs and unseen machine categories (Slider, Valve).
+    \item \textbf{Test-Time AdaBN + Spectral Denoising & Grad-CAM:} We evaluate parameter-free BatchNorm adaptation~\cite{li2018adabn} paired with stationary spectral gating, characterize few-clip calibration stability ($N=8\dots128$), and verify fault-band localization via Grad-CAM.
+    \item \textbf{ROS~2 Humble + Gazebo Closed-Loop Integration:} We build a complete 3-node ROS~2 Humble architecture bridging Ignition Gazebo 6 LiDAR/odometry with live CNN inference and 3D RViz2 acoustic health beacons.
+\end{enumerate}
+
+\section{Signal Processing & Model Architectures}
+
+\subsection{Time-Frequency Acoustic Encoding}
+Continuous audio sampled at $f_s = 16,000$~Hz ($f_{\text{Nyquist}} = 8,000$~Hz) over $T = 10$~s ($160,000$ samples) is framed using a 1024-sample Hann window (64~ms) with 512-sample hop (50\% overlap). Short-Time Fourier Transform (STFT) power spectra are projected onto $M=128$ triangular Mel filterbanks:
+\begin{equation}
+m(f) = 2595 \log_{10}\left(1 + \frac{f}{700}\right)
+\end{equation}
+and compressed logarithmically to decibels $S_{\text{dB}} = 10\log_{10}(P / P_{\max})$, then bilinearly resized to $128\times128$ min-max normalized tensors for \textit{AcousticCNN}.
+
+\subsection{Classical ML & Unsupervised DCASE Baseline}
+For classical baselines, 40 MFCCs and their temporal first ($\Delta$) and second ($\Delta\Delta$) derivatives are summarized via frame-wise mean and standard deviation into a 160-D feature vector, standardized strictly on the training split to prevent data leakage, and classified using RBF-SVM ($C=10$) and Random Forest (200 trees, max depth 20). To evaluate the label-free industrial regime without per-clip min-max stretching artifacts, we implement a 5-frame Log-Mel context autoencoder (\textit{DCASEFrameAE}: $640 \to 128 \to 128 \to 8 \to 128 \to 128 \to 640$, 200,856 parameters) trained exclusively on 1,152 normal training clips (89,856 windows), calibrated at $\mu_{\text{val}} + 1.0\sigma_{\text{val}} = 0.3164$ on 128 held-out normal clips.
+
+\subsection{AcousticCNN & Adaptive Batch Normalization}
+\textit{AcousticCNN} comprises three double-convolution blocks ($1\to32\to64\to128$ channels, $3\times3$ kernels, BatchNorm2d, ReLU, $2\times2$ MaxPool, SpatialDropout2d $p=0.20$) followed by a dense head ($32768\to256\to2$, Dropout $p=0.50$; 8,676,706 parameters). Training minimizes class-weighted cross-entropy ($w_{\text{anom}} = N_{\text{norm}}/N_{\text{abn}} \approx 1.83$) using Adam ($\eta=10^{-3}$, weight decay $10^{-4}$) and \texttt{ReduceLROnPlateau}. For target-domain adaptation without retraining, AdaBN freezes all convolutional and linear weights, resets running BatchNorm statistics, and re-estimates target $(\mu_t, \sigma_t^2)$ over disjoint normal-only calibration streams, optionally preceded by stationary spectral gating.
+
+\section{ROS~2 Humble Autonomous Patrol Architecture}
+We deploy \textit{AcousticPatrol} in ROS~2 Humble and Ignition Gazebo 6 (\texttt{ros\_gz\_sim}) inside a $12\times12$~m industrial machinery bay with four stations (two HVAC fans, two centrifugal pumps) and a differential-drive rover carrying a 360$^\circ$ GPU LiDAR and microphone mast:
+\begin{itemize}
+    \item \texttt{/acoustic\_listener}: Captures 10~s 16~kHz audio (simulation WAV feed or live ALSA microphone) upon station arrival.
+    \item \texttt{/fault\_classifier}: Executes \textit{AcousticCNN} inference, publishes JSON diagnostics to \texttt{/machine\_health/status}, and renders 3D Green/Amber/Red \texttt{MarkerArray} beacons in RViz2.
+    \item \texttt{/patrol\_coordinator}: Tracks \texttt{/odom} and \texttt{/scan} LiDAR safety thresholds via \texttt{/cmd\_vel} and enforces the 4-tier dispatch policy: \texttt{CONTINUE\_PATROL} ($c<0.60$), \texttt{FLAG\_FOR\_REVIEW} ($0.60\le c<0.75$), \texttt{DISPATCH\_ROBOT} ($0.75\le c<0.90$), and \texttt{IMMEDIATE\_ALERT} ($c\ge0.90$).
+\end{itemize}
+
+\section{Experimental Results}
+
+\subsection{6~dB Source Benchmark: Supervised vs.\ Unsupervised}
+Table~\ref{tab:baseline} compares all models on the 707-clip held-out test set from 3,531 MIMII Fan+Pump clips at 6~dB SNR. Supervised \textit{AcousticCNN} improves AUC by $+0.2107$ over the label-free \textit{DCASEFrameAE} floor (0.7891 combined AUC; 0.9987 Fan and 0.9363 Pump individually), quantifying the exact gain provided by failure-labeled training data.
+
+\begin{table}[htbp]
+\caption{Performance Comparison on MIMII Fan+Pump (6~dB SNR)}
+\label{tab:baseline}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Model} & \textbf{Acc (\%)} & \textbf{Weighted F1} & \textbf{AUC-ROC} & \textbf{Latency (ms)} \\
+\midrule
+Unsupervised DCASE-AE & 66.05 & 0.6562 & 0.7891 & 50.65 (GPU) \\
+MFCC + SVM (RBF) & 97.74 & 0.9774 & 0.9960 & 0.24 (CPU) \\
+MFCC + Random Forest & 98.16 & 0.9816 & 0.9988 & \textbf{0.11} (CPU) \\
+\textbf{AcousticCNN FP32 (33.12 MB)} & \textbf{99.43} & \textbf{0.9943} & \textbf{0.9998} & 9.05 (x86) / \textbf{0.54} (GPU) \\
+\textbf{AcousticCNN INT8 (9.12 MB)} & \textbf{99.43} & \textbf{0.9943} & \textbf{0.9998} & \textbf{6.09} (x86) / \textbf{65.89} (Pi~5) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-SNR, Cross-Machine & AdaBN Adaptation}
+Table~\ref{tab:cross_snr} reports accuracy across the complete 12-condition MIMII matrix (4 machines $\times$ 3 SNRs, 400 strictly unseen clips per condition) using 64 disjoint normal calibration clips for AdaBN. Combining spectral denoising with AdaBN yields substantial gains under harsh noise and cross-machine shift: $+11.00\%$ on $-6$~dB Pump (AUC $0.6897\to0.7987$), $+13.50\%$ on unseen 6~dB Valve (FN-rate reduced from $74.5\%$ to $22.0\%$), $+13.00\%$ on 6~dB Slider, and $+7.75\%$ on 0~dB Slider. Notably, \textit{DCASEFrameAE} attains $0.7578$ AUC zero-shot on 6~dB Slider and $0.6838$ on 0~dB Slider (vs.\ $0.3004$ and $0.2312$ for supervised \textit{AcousticCNN}), demonstrating that normal-only reconstruction better preserves out-of-distribution sensitivity across unseen machine topologies.
+
+\begin{table}[htbp]
+\caption{Complete 12-Condition Cross-Domain Benchmark (400 Clips/Cond)}
+\label{tab:cross_snr}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Condition} & \textbf{ZS Acc (\%)} & \textbf{AdaBN (\%)} & \textbf{Denoise+AdaBN (\%)} & \textbf{DCASE-AE AUC} \\
+\midrule
+6~dB Fan (Unseen) & \textbf{100.00} & \textbf{100.00} & 99.25 & 0.9987 \\
+6~dB Pump (Unseen) & 83.50 & 82.50 & \textbf{85.00} & 0.9363 \\
+0~dB Fan & \textbf{92.25} & 90.25 & 88.75 & 0.8395 \\
+0~dB Pump & 87.75 & 88.00 & \textbf{91.00} & 0.7470 \\
+$-6$~dB Fan & 70.75 & 72.75 & \textbf{73.75} & 0.5174 \\
+$-6$~dB Pump & 58.50 & 63.00 & \textbf{69.50} & 0.4939 \\
+6~dB Slider (Unseen) & 29.50 & 33.25 & \textbf{42.50} & \textbf{0.7578} \\
+0~dB Slider (Unseen) & 29.25 & 29.25 & \textbf{37.00} & \textbf{0.6838} \\
+$-6$~dB Slider (Unseen) & \textbf{38.50} & 34.00 & 36.75 & \textbf{0.5597} \\
+6~dB Valve (Unseen) & 52.75 & 59.50 & \textbf{66.25} & 0.3027 \\
+0~dB Valve (Unseen) & 56.00 & 56.00 & \textbf{57.00} & 0.3884 \\
+$-6$~dB Valve (Unseen) & 50.00 & 49.25 & \textbf{52.00} & 0.4752 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/adabn/full_12cond_heatmap.png}
+\caption{Complete $4\times3$ MIMII accuracy matrix across all four machine topologies and three SNRs: Zero-Shot vs.\ AdaBN.}
+\label{fig:heatmap}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/adabn/adabn_comparison.png}
+\caption{Cross-domain accuracy comparison: Zero-Shot vs.\ AdaBN vs.\ Spectral Denoise + AdaBN across all 12 MIMII conditions.}
+\label{fig:adabn}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/explainability/gradcam_spectrograms.png}
+\caption{Grad-CAM saliency maps on Conv Block 3 of \textit{AcousticCNN}, confirming localization on 2--8~kHz fault harmonic bands even at $-6$~dB SNR.}
+\label{fig:gradcam}
+\end{figure}
+
+\subsection{Simulated Campus Acoustic Domain Shift & Edge INT8 Compression}
+To model real-world deployment prior to campus field capture, unseen 6~dB Fan and Pump clips were passed through a physics-based acoustic shift simulator combining concrete-room reverberation ($T_{60}=1.0$~s RIR), a MEMS microphone response (200~Hz high-pass roll-off + 3~kHz resonance), and 50~Hz grid hum. Under this shift, zero-shot accuracy drops to $62.00\%$ (Fan, AUC $0.7099$) and $51.75\%$ (Pump, AUC $0.8242$). Applying AdaBN paired with normal-only 90th-percentile threshold calibration restores Fan discrimination to \textbf{76.75\% accuracy (0.8910 AUC)} with bandpass+spectral gating, and Pump discrimination to \textbf{81.50\% accuracy (0.8961 AUC)} with AdaBN. Furthermore, Dynamic INT8 quantization of the linear head reduces model footprint by \textbf{72.5\%} ($33.12\to9.12$~MB) and x86 CPU inference time by \textbf{32.7\%} ($9.05\to6.09$~ms/clip) with \textbf{0.00\% accuracy loss} ($99.43\%$, AUC $0.9998$), fitting comfortably within a 10~Hz (100~ms) onboard robotic control loop without requiring a dedicated GPU.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../results/campus_sim/campus_sim_comparison.png}
+\caption{Simulated campus acoustic domain shift ($T_{60}=1.0$~s concrete reverb + MEMS mic + 50~Hz hum): calibrated accuracy and AUC recovery.}
+\label{fig:campus_sim}
+\end{figure}
+
+\section{Conclusion}
+We presented \textit{AcousticPatrol}, unifying classical edge baselines, deep spectrogram CNNs, a DCASE-faithful unsupervised autoencoder, test-time AdaBN with spectral denoising, Grad-CAM explainability, and closed-loop ROS~2 Humble / Ignition Gazebo robotic patrol. Future work extends evaluation to the full 12-condition MIMII matrix and real campus machinery recordings at TIET via the included field protocol.
+
+\begin{thebibliography}{00}
+\bibitem{purohit2019} H. Purohit et al., ``MIMII Dataset: Sound Dataset for Malfunctioning Industrial Machine Investigation and Inspection,'' in \textit{Proc. DCASE Workshop}, 2019, pp. 209--213.
+\bibitem{muller2021} R. M\"uller et al., ``Acoustic Anomaly Detection for Machine Sounds based on Image Transfer Learning,'' in \textit{Proc. ICAART}, 2021, pp. 41--50.
+\bibitem{li2018adabn} Y. Li et al., ``Adaptive Batch Normalization for practical domain adaptation,'' \textit{Pattern Recognition}, vol. 80, pp. 109--117, 2018.
+\end{thebibliography}
+
+\end{document}

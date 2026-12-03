@@ -1,0 +1,32 @@
+# Raw MIMII audio dataset & archives (download separately from Zenodo)
+dataset/*
+!dataset/README.md
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.ogg
+*.zip
+*.tar.gz
+
+# Python environments & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# ROS 2 build artifacts (regenerated via colcon build)
+robominds_ros2_ws/build/
+robominds_ros2_ws/install/
+robominds_ros2_ws/log/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.log

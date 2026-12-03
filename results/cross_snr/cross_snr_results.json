@@ -1,0 +1,299 @@
+{
+  "project": "Cross-Domain Acoustic Fault Detection",
+  "course": "URA521 TIET 2026",
+  "team": "RoboMinds",
+  "evaluation_date": "2026-11-29T06:16:39.447688",
+  "device": "cuda",
+  "model_size_mb": 33.11662769317627,
+  "protocol": "400 strictly unseen clips/condition; norm_offset=200 on 6 dB Fan & Pump",
+  "results": [
+    {
+      "label": "6 dB -- Fan",
+      "snr_tag": "6 dB",
+      "machine": "Fan",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 200,
+      "acc": 1.0,
+      "f1": 1.0,
+      "auc": 1.0,
+      "fn_rate": 0.0,
+      "latency_ms": 147.69071757793427,
+      "cm": [
+        [
+          200,
+          0
+        ],
+        [
+          0,
+          200
+        ]
+      ]
+    },
+    {
+      "label": "6 dB -- Pump",
+      "snr_tag": "6 dB",
+      "machine": "Pump",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 200,
+      "acc": 0.835,
+      "f1": 0.8306650246305418,
+      "auc": 0.966225,
+      "fn_rate": 0.005,
+      "latency_ms": 100.01824200153351,
+      "cm": [
+        [
+          135,
+          65
+        ],
+        [
+          1,
+          199
+        ]
+      ]
+    },
+    {
+      "label": "0 dB -- Fan",
+      "snr_tag": "0 dB",
+      "machine": "Fan",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.9225,
+      "f1": 0.9220317029156371,
+      "auc": 0.99505,
+      "fn_rate": 0.0,
+      "latency_ms": 113.51133704185486,
+      "cm": [
+        [
+          169,
+          31
+        ],
+        [
+          0,
+          200
+        ]
+      ]
+    },
+    {
+      "label": "0 dB -- Pump",
+      "snr_tag": "0 dB",
+      "machine": "Pump",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.8775,
+      "f1": 0.8766605206688021,
+      "auc": 0.9553999999999999,
+      "fn_rate": 0.04,
+      "latency_ms": 92.60705709457397,
+      "cm": [
+        [
+          159,
+          41
+        ],
+        [
+          8,
+          192
+        ]
+      ]
+    },
+    {
+      "label": "-6 dB -- Fan",
+      "snr_tag": "-6 dB",
+      "machine": "Fan",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.7075,
+      "f1": 0.6858533310958214,
+      "auc": 0.893025,
+      "fn_rate": 0.03,
+      "latency_ms": 101.44715487957001,
+      "cm": [
+        [
+          89,
+          111
+        ],
+        [
+          6,
+          194
+        ]
+      ]
+    },
+    {
+      "label": "-6 dB -- Pump",
+      "snr_tag": "-6 dB",
+      "machine": "Pump",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.585,
+      "f1": 0.540878415753955,
+      "auc": 0.6897,
+      "fn_rate": 0.105,
+      "latency_ms": 119.44356620311737,
+      "cm": [
+        [
+          55,
+          145
+        ],
+        [
+          21,
+          179
+        ]
+      ]
+    },
+    {
+      "label": "6 dB -- Slider",
+      "snr_tag": "6 dB",
+      "machine": "Slider",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.295,
+      "f1": 0.2671327217443281,
+      "auc": 0.30035,
+      "fn_rate": 0.9,
+      "latency_ms": 157.00399935245514,
+      "cm": [
+        [
+          98,
+          102
+        ],
+        [
+          180,
+          20
+        ]
+      ]
+    },
+    {
+      "label": "0 dB -- Slider",
+      "snr_tag": "0 dB",
+      "machine": "Slider",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.2925,
+      "f1": 0.28259533179965907,
+      "auc": 0.23115000000000002,
+      "fn_rate": 0.825,
+      "latency_ms": 122.42870926856995,
+      "cm": [
+        [
+          82,
+          118
+        ],
+        [
+          165,
+          35
+        ]
+      ]
+    },
+    {
+      "label": "-6 dB -- Slider",
+      "snr_tag": "-6 dB",
+      "machine": "Slider",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.385,
+      "f1": 0.364406779661017,
+      "auc": 0.26495,
+      "fn_rate": 0.435,
+      "latency_ms": 119.58760678768158,
+      "cm": [
+        [
+          41,
+          159
+        ],
+        [
+          87,
+          113
+        ]
+      ]
+    },
+    {
+      "label": "6 dB -- Valve",
+      "snr_tag": "6 dB",
+      "machine": "Valve",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.5275,
+      "f1": 0.4895995787171125,
+      "auc": 0.568625,
+      "fn_rate": 0.745,
+      "latency_ms": 150.02625286579132,
+      "cm": [
+        [
+          160,
+          40
+        ],
+        [
+          149,
+          51
+        ]
+      ]
+    },
+    {
+      "label": "0 dB -- Valve",
+      "snr_tag": "0 dB",
+      "machine": "Valve",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.56,
+      "f1": 0.5469055710019566,
+      "auc": 0.5885125,
+      "fn_rate": 0.61,
+      "latency_ms": 117.38866806030273,
+      "cm": [
+        [
+          146,
+          54
+        ],
+        [
+          122,
+          78
+        ]
+      ]
+    },
+    {
+      "label": "-6 dB -- Valve",
+      "snr_tag": "-6 dB",
+      "machine": "Valve",
+      "n_total": 400,
+      "n_normal": 200,
+      "n_abnormal": 200,
+      "norm_offset": 0,
+      "acc": 0.5,
+      "f1": 0.49787853681805627,
+      "auc": 0.5087750000000001,
+      "fn_rate": 0.435,
+      "latency_ms": 125.62035024166107,
+      "cm": [
+        [
+          87,
+          113
+        ],
+        [
+          87,
+          113
+        ]
+      ]
+    }
+  ]
+}
